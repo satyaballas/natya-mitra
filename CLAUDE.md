@@ -49,3 +49,11 @@ Landmark conventions: MediaPipe indices use the person's own left/right. The cam
 4. Adavus in Aramandi stance, then Tatta Adavu 2+ and a level/unlock system.
 5. A latency calibration activity (clap with the beat) to set `latencyMs` automatically.
 6. Progress charts in history; teacher name and custom stickers.
+
+## v2 additions (Dec 2026)
+- **⚙ parent menu** (top-right of the class screen) for phones/tablets: pause, water break, skip, slower/faster, music, full screen, measurements, stop & save. Keyboard keys still work; both call the same `actions` object in `js/main.js`. "Stop" reuses `stopClass()` (partial progress is saved).
+- **Installable app (PWA):** `manifest.webmanifest`, `sw.js` (network-first for the app, cache-first for the MediaPipe library and models on jsdelivr/googleapis, so later classes can start offline), install button on the start screen, iOS "Add to Home Screen" hint. Bump `VERSION` in `sw.js` when the file list changes.
+- **Characters:** the teacher (inline SVG `#teacher` in `index.html`) and the "Do like this" dancer (`js/demo.js`) are the original v1 drawings, recoloured to a fair skin tone (`#f4cfb2`, shade `#e6b493`). Other styles were tried and rejected (drawn redesigns, the Gemini picture as teacher), so keep these unless asked. `css/images/teacher.svg` is no longer used.
+- **Pictures:** `icons/` (app icons from the reference picture), `images/hero.jpg` (start screen) and `images/avatar.png` (report).
+- **Watermark:** `CONFIG.watermark` in `js/config.js`, shown faintly on every screen and on the printed report.
+- **Hosting:** a static site, no build step. `vercel.json` sets headers; `.vercelignore` keeps `screenshots/` (real photos of my daughter), tests and docs off the website.

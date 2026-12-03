@@ -19,7 +19,7 @@ function detail(a) {
   return `${a.stepsDone}/${a.steps} steps held${a.partial ? ' (partial)' : ''}`;
 }
 
-export function renderReport(el, rep, phrases, { onHome, onHistory }) {
+export function renderReport(el, rep, phrases, { onHome, onHistory, watermark = '' }) {
   const n = Math.min(rep.stars, 20);
   const stickers = Array.from({ length: Math.max(1, n) }, (_, i) => STICKERS[i % STICKERS.length]).join(' ');
   const acts = rep.activities.filter(a => a.type !== 'break' && !a.skipped && a.score != null);
@@ -29,6 +29,7 @@ export function renderReport(el, rep, phrases, { onHome, onHistory }) {
 
   el.innerHTML = `
     <div class="report-child">
+      <img class="report-avatar" src="images/avatar.png" alt="">
       <h1>${rep.endedEarly ? `Great practice, ${esc(rep.child || 'dancer')}!` : `${esc(rep.child || 'Super dancer')}, you earned`}</h1>
       <div class="big-stars">⭐ ${rep.stars}</div>
       <div class="stickers">${stickers}</div>
@@ -58,6 +59,7 @@ export function renderReport(el, rep, phrases, { onHome, onHistory }) {
         <button id="rp-hist">📒 Progress history</button>
         <button id="rp-home">🏠 Back to start</button>
       </div>
+      ${watermark ? `<p class="report-mark">🪷 Natya Mitra · ${esc(watermark)}</p>` : ''}
     </div>`;
   el.querySelector('#rp-json').onclick = () => download(`natya-report-${rep.date.slice(0, 10)}.json`, JSON.stringify(rep, null, 2), 'application/json');
   el.querySelector('#rp-print').onclick = () => window.print();

@@ -4,6 +4,7 @@
 // =============================================================
 
 export const CONFIG = {
+  watermark: 'Made by Satya Balla',   // shown faintly on every screen and on the printed report
   speechRate: 0.9,          // teacher voice speed (kids like it a bit slow)
   musicVolume: 0.7,         // 0..1
   latencyMs: 150,           // phone-camera delay; raise if on-time stamps are scored "late"

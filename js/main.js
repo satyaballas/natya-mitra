@@ -111,6 +111,7 @@ async function startClass(settings) {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   show('report-screen');
   renderReport($('report-screen'), rep, PHRASES, {
+    watermark: CONFIG.watermark,
     onHome: () => show('start-screen'),
     onHistory: () => renderHistory($('report-screen'), progress.history, { onHome: () => show('start-screen') }),
   });
@@ -184,29 +185,88 @@ function showDebug(m, stamps) {
   ui.setDebug(lines.join('\n'));
 }
 
-// ---------------- parent keyboard controls ----------------
+// ---------------- parent controls (keyboard + ⚙ menu) ----------------
 let manualBreak = false;
+const actions = {
+  pause() {
+    if (manualBreak) { manualBreak = false; ui.showBreak(false); }
+    session.togglePause(); ui.showPause(state.paused);
+  },
+  waterBreak() {
+    if (state.paused) return;
+    session.togglePause(true); manualBreak = true;
+    ui.showBreak(true, 'Water break 🥤 (tap or Space to continue)'); ui.setBreakCount(null);
+    teacher.say('waterBreak');
+  },
+  skip() { if (state.paused) actions.pause(); session.skip(); },
+  stop() { stopClass(); },
+  measurements() { debug = !debug; if (!debug) ui.setDebug(null); },
+  faster() { toast(`Rhythm ${progress.bumpTempo(+1)} beats/min`); },
+  slower() { toast(`Rhythm ${progress.bumpTempo(-1)} beats/min`); },
+  music() { if (!music) return; music.setVolume(music.volume > 0 ? 0 : CONFIG.musicVolume); toast(music.volume > 0 ? 'Music on 🔊' : 'Music off 🔇'); },
+  fullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => toast('Full screen not supported here'));
+  },
+};
+
 document.addEventListener('keydown', e => {
   if (!session) return;
-  switch (e.key) {
-    case ' ': e.preventDefault();
-      if (manualBreak) { manualBreak = false; ui.showBreak(false); }
-      session.togglePause(); ui.showPause(state.paused); break;
-    case 'n': case 'N': session.skip(); break;
-    case 'b': case 'B':
-      if (!state.paused) { session.togglePause(true); manualBreak = true; ui.showBreak(true, 'Water break 🥤 (Space to continue)'); ui.setBreakCount(null); teacher.say('waterBreak'); }
-      break;
-    case 'e': case 'E': case 'Escape': stopClass(); break;
-    case 'd': case 'D': debug = !debug; if (!debug) ui.setDebug(null); break;
-    case '+': case '=': progress.bumpTempo(+1); break;
-    case '-': progress.bumpTempo(-1); break;
-    case 'm': case 'M': music?.setVolume(music.volume > 0 ? 0 : CONFIG.musicVolume); break;
-    case 'f': case 'F': document.documentElement.requestFullscreen?.().catch(() => {}); break;
-  }
+  const map = { ' ': 'pause', n: 'skip', b: 'waterBreak', e: 'stop', escape: 'stop', d: 'measurements',
+    '+': 'faster', '=': 'faster', '-': 'slower', m: 'music', f: 'fullscreen' };
+  const a = map[e.key.toLowerCase()];
+  if (a) { if (e.key === ' ') e.preventDefault(); actions[a](); }
 });
+
+// ⚙ menu for phones / tablets / mouse – small, top-right, closes itself
+const gear = $('gear-btn'), menu = $('parent-menu');
+let menuTimer = null;
+function closeMenu() { menu.hidden = true; clearTimeout(menuTimer); }
+gear.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!menu.hidden) return closeMenu();
+  menu.hidden = false;
+  $('pm-pause').textContent = state.paused ? '▶ Continue' : '⏸ Pause';
+  clearTimeout(menuTimer); menuTimer = setTimeout(closeMenu, 8000);
+});
+menu.addEventListener('click', e => {
+  const b = e.target.closest('[data-action]'); if (!b || !session) return;
+  closeMenu(); actions[b.dataset.action]();
+});
+document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== gear) closeMenu(); });
+for (const id of ['pause-overlay', 'break-overlay']) {            // tap the pause / break screen to continue
+  $(id).addEventListener('click', () => { if (session && state.paused) actions.pause(); });
+}
+
+let toastTimer = null;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 1800);
+}
 
 // handy for debugging from the browser console (F12)
 window.natya = { demo, teacher, ui, progress, CONFIG, get session() { return session; }, get metrics() { return lastM; } };
+
+$('watermark').textContent = CONFIG.watermark || '';
+
+// ---------------- installable app (PWA) ----------------
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker not registered', e));
+}
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btn-install').hidden = false; });
+$('btn-install').onclick = async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice.catch(() => {});
+  installEvt = null; $('btn-install').hidden = true;
+};
+window.addEventListener('appinstalled', () => { $('btn-install').hidden = true; $('install-hint').hidden = true; });
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  $('install-hint').textContent = 'To install on iPhone/iPad: tap Share, then “Add to Home Screen”.';
+  $('install-hint').hidden = false;
+}
 
 loadSettings();
 populateCameras();

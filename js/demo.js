@@ -1,7 +1,7 @@
 // Animated "do like this" dancer figure, drawn on a canvas.
 import { POSES } from './demo_poses.js';
 
-const SKIN = '#c98b5e', COSTUME = '#8e1b4a', GOLD = '#f2b134', HAIR = '#1d1414';
+const SKIN = '#f4cfb2', COSTUME = '#8e1b4a', GOLD = '#f2b134', HAIR = '#1d1414';
 
 export class Demo {
   constructor(canvas) {

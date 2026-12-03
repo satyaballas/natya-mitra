@@ -22,6 +22,8 @@ button:disabled { opacity: .5; }
 .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
 .status { color: var(--gold); min-height: 1.5em; }
 .help { color: var(--muted); margin-top: 16px; }
+.hint { color: var(--muted); font-size: .95rem; }
+.hero { width: 100%; max-height: 32vh; object-fit: cover; object-position: center 20%; border-radius: 16px; margin-bottom: 12px; display: block; }
 
 /* ---------- class screen ---------- */
 #app { height: 100vh; display: flex; flex-direction: column; }
@@ -67,7 +69,7 @@ button:disabled { opacity: .5; }
 
 #side { flex: 1; display: flex; flex-direction: column; gap: 1vh; min-width: 0; }
 #teacher-wrap { flex: 0 0 30%; min-height: 0; display: flex; justify-content: center; overflow: hidden; }
-#teacher { height: 100%; width: auto; max-width: 100%; object-fit: contain; border-radius: 1.5vh; }
+#teacher { height: 100%; width: auto; max-width: 100%; }
 #teacher-wrap.bounce { animation: bounce .8s ease; }
 #bubble { background: #fff7ec; color: #3a1300; border-radius: 2vh; padding: 1.2vh 1.4vw; font-size: 3vh; min-height: 11vh; position: relative; }
 #bubble::before { content: ''; position: absolute; top: -1.6vh; left: 50%; border: 1vh solid transparent; border-bottom: 1.6vh solid #fff7ec; transform: translateX(-50%); }
@@ -77,6 +79,18 @@ button:disabled { opacity: .5; }
 #demo { position: absolute; top: 4.5vh; bottom: 1vh; left: 50%; transform: translateX(-50%); height: calc(100% - 5.5vh); width: auto; max-width: 100%; }
 
 /* teacher face states */
+#teacher .m { display: none; }
+#teacher.expr-neutral .m-neutral, #teacher.expr-lookA .m-neutral, #teacher.expr-lookB .m-neutral,
+#teacher.expr-happy .m-happy, #teacher.expr-surprised .m-o, #teacher.expr-sad .m-sad { display: inline; }
+#teacher.talking .m { display: none !important; }
+#teacher.talking .m-talk { display: inline !important; animation: talk .22s infinite alternate; transform-box: fill-box; transform-origin: center; }
+#teacher #brows, #teacher #brow-l, #teacher #brow-r, #teacher #pupils { transition: transform .25s; transform-box: fill-box; transform-origin: center; }
+#teacher.expr-surprised #brows { transform: translateY(-8px); }
+#teacher.expr-sad #brow-l { transform: rotate(-14deg); }
+#teacher.expr-sad #brow-r { transform: rotate(14deg); }
+#teacher.expr-lookA #pupils { transform: translateX(-6px); }
+#teacher.expr-lookB #pupils { transform: translateX(6px); }
+#teacher #eyes { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
 
 /* overlays */
 .overlay { position: fixed; inset: 0; background: rgba(42,15,31,.92); display: grid; place-content: center; text-align: center; z-index: 20; }
@@ -96,6 +110,24 @@ button:disabled { opacity: .5; }
 @keyframes fall { to { transform: translateY(115vh) rotate(360deg); } }
 @keyframes rise { from { opacity: 1; } to { transform: translateY(-30vh) scale(1.5); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* parent menu */
+#gear-btn { padding: .2em .45em; font-size: 3vh; line-height: 1; opacity: .6; background: transparent; border: 2px solid #6b2a52; border-radius: 1vh; }
+#gear-btn:hover, #gear-btn:focus { opacity: 1; }
+#parent-menu { position: fixed; top: 7vh; right: 1.5vw; z-index: 40; background: #1d0915; border: 2px solid var(--gold); border-radius: 2vh;
+  padding: 1.5vh; display: grid; gap: 1vh; min-width: min(320px, 80vw); box-shadow: 0 2vh 5vh rgba(0,0,0,.6); }
+#parent-menu button { font-size: clamp(16px, 2.4vh, 22px); text-align: left; padding: .7em 1em; }
+#parent-menu .pm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh; }
+#parent-menu .pm-end { background: #5a1020; border-color: #a83232; }
+.pm-title { color: var(--gold); font-weight: 700; font-size: clamp(14px, 2vh, 18px); }
+#toast { position: fixed; top: 9vh; left: 50%; transform: translateX(-50%); background: #1d0915; border: 2px solid var(--gold);
+  padding: 1vh 2vw; border-radius: 1.5vh; font-size: clamp(16px, 2.6vh, 24px); z-index: 45; }
+
+/* watermark: faint, never blocks taps, sits away from her video */
+#watermark { position: fixed; right: 1.2vw; bottom: .4vh; z-index: 35; pointer-events: none; user-select: none;
+  font-size: clamp(11px, 1.6vh, 16px); letter-spacing: .05em; color: rgba(255, 247, 236, .35); font-style: italic; }
+.report-mark { text-align: right; color: var(--muted); font-style: italic; opacity: .7; margin: 2vh 0 0; }
+.report-avatar { width: 16vh; height: 16vh; border-radius: 50%; border: .5vh solid var(--gold); box-shadow: 0 1vh 3vh rgba(0,0,0,.5); }
 
 /* ---------- report ---------- */
 #report-screen { height: 100vh; overflow: auto; padding: 3vh 4vw; }
@@ -122,4 +154,6 @@ th { color: var(--gold); }
   .report-parent { background: #fff; }
   .kpis div { background: #f3f3f3; }
   .kpis b, th, .report-child h1 { color: #8e1b4a; }
+  #watermark { display: none; }
+  .report-mark { color: #555; }
 }

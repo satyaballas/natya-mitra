@@ -1,0 +1,7 @@
+# Never publish these on the website (they stay in the GitHub repo)
+screenshots
+tests
+start.bat
+CLAUDE.md
+README.md
+LICENSE
